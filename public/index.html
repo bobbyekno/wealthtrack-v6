@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="WealthTrack">
+<meta name="theme-color" content="#2d6a4f">
+<title>WealthTrack</title>
+<style>
+:root{
+  --bg:#f7f7f5;--surf:#fff;--surf2:#f0f0ed;--bdr:rgba(0,0,0,0.08);
+  --tx:#1a1a1a;--tx2:#666;--tx3:#aaa;
+  --acc:#2d6a4f;--acc-l:#d8f3dc;
+  --red:#c1121f;--red-l:#fde8e8;
+  --amb:#e67700;--amb-l:#fff3bf;
+  --blu:#1864ab;--blu-l:#dbe4ff;
+  --pur:#5f3dc4;--pur-l:#ede9fe;
+  --r:14px;--rsm:8px;--tab:64px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f0f0f;--surf:#1c1c1e;--surf2:#2c2c2e;--bdr:rgba(255,255,255,0.09);
+  --tx:#f5f5f5;--tx2:#999;--tx3:#555;
+  --acc:#52b788;--acc-l:#1b4332;
+  --red:#ff6b6b;--red-l:#3d1515;
+  --amb:#ffd43b;--amb-l:#3d2e00;
+  --blu:#74c0fc;--blu-l:#1a3a5c;
+  --pur:#b197fc;--pur-l:#2d1f5e;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;}
+.page{display:none;flex-direction:column;height:100vh;}
+.page.active{display:flex;}
+.scr{flex:1;overflow-y:auto;padding-bottom:calc(var(--tab)+24px);}
+.hdr{padding:52px 20px 14px;background:var(--surf);border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.hdr h1{font-size:25px;font-weight:700;letter-spacing:-.5px;}
+.hdr p{font-size:12px;color:var(--tx2);margin-top:2px;}
+.sec{padding:0 20px;}
+.card{background:var(--surf);border-radius:var(--r);padding:15px;border:1px solid var(--bdr);}
+.card+.card{margin-top:10px;}
+.ct{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--tx2);margin-bottom:9px;}
+.hero{background:var(--acc);border-radius:var(--r);padding:20px;margin:12px 20px 0;color:#fff;}
+.hero .lbl{font-size:12px;opacity:.8;font-weight:500;}
+.hero .amt{font-size:36px;font-weight:700;letter-spacing:-1px;margin:3px 0 2px;}
+.hero .sub{font-size:12px;opacity:.85;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 20px 0;}
+.st{background:var(--surf);border-radius:var(--rsm);padding:11px 13px;border:1px solid var(--bdr);}
+.st .sl{font-size:10px;color:var(--tx2);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.st .sv{font-size:18px;font-weight:700;margin-top:3px;}
+.sv.g{color:var(--acc);}.sv.r{color:var(--red);}
+.alist{list-style:none;}
+.ai{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr);}
+.ai:last-child{border-bottom:none;}
+.al{display:flex;align-items:center;gap:9px;min-width:0;}
+.aico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:var(--surf2);}
+.an{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.as{font-size:11px;color:var(--tx2);margin-top:1px;}
+.av{font-size:14px;font-weight:700;text-align:right;flex-shrink:0;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 17px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;}
+.bp{background:var(--acc);color:#fff;}.bp:active{opacity:.82;transform:scale(.97);}
+.bo{background:transparent;color:var(--acc);border:1.5px solid var(--acc);}
+.bsm{padding:7px 13px;font-size:12px;}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--tab);background:var(--surf);border-top:1px solid var(--bdr);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--tx3);padding:8px 0;transition:color .15s;}
+.tab.active{color:var(--acc);}
+.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.tab span{font-size:10px;font-weight:600;}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:flex-end;}
+.mo.open{display:flex;}
+.modal{background:var(--surf);border-radius:20px 20px 0 0;padding:16px 20px 36px;width:100%;max-height:92vh;overflow-y:auto;}
+.mh{width:32px;height:4px;background:var(--bdr);border-radius:2px;margin:0 auto 16px;}
+.modal h2{font-size:16px;font-weight:700;margin-bottom:14px;}
+.fg{margin-bottom:12px;}
+.fl{font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:4px;display:block;}
+.fi{width:100%;padding:10px 12px;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rsm);font-size:14px;color:var(--tx);outline:none;-webkit-appearance:none;}
+.fi:focus{border-color:var(--acc);}
+select.fi{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");background-position:right 10px center;background-repeat:no-repeat;background-size:16px;padding-right:34px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{padding:6px 13px;border-radius:50px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--bdr);background:var(--surf2);color:var(--tx2);transition:all .12s;white-space:nowrap;}
+.chip.on{background:var(--acc-l);border-color:var(--acc);color:var(--acc);font-weight:600;}
+.pb{height:5px;background:var(--surf2);border-radius:3px;overflow:hidden;}
+.pf{height:100%;border-radius:3px;transition:width .5s;}
+.stitle{font-size:16px;font-weight:700;margin:16px 20px 9px;letter-spacing:-.3px;}
+.empty{text-align:center;padding:32px 20px;color:var(--tx2);}
+.empty .ei{font-size:34px;margin-bottom:9px;}
+.empty p{font-size:13px;line-height:1.55;}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--tx2);animation:blink 1s ease-in-out infinite;margin:0 2px;}
+.dot:nth-child(2){animation-delay:.2s;}.dot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.wb{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;}
+.wfn{background:#fff3bf;color:#6b4c00;}.wmw{background:#d3f9d8;color:#1b4332;}
+.wft{background:#dbe4ff;color:#1864ab;}.www{background:#ffe8cc;color:#7c4a03;}
+.wbs{background:#ffe3e3;color:#a61e4d;}
+@media(prefers-color-scheme:dark){
+  .wfn{background:#3d2e00;color:#ffd43b;}.wmw{background:#1b4332;color:#69db7c;}
+  .wft{background:#1a3a5c;color:#74c0fc;}.www{background:#3d2000;color:#ffa94d;}
+  .wbs{background:#3d0c0c;color:#ff8787;}
+}
+.toast{position:fixed;bottom:calc(var(--tab)+14px);left:50%;transform:translateX(-50%) translateY(12px);background:var(--tx);color:var(--surf);padding:8px 18px;border-radius:50px;font-size:12px;font-weight:500;z-index:999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── CARDS ── */
+.game-row{display:flex;gap:7px;padding:10px 20px 0;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.game-row::-webkit-scrollbar{display:none;}
+.gtab{padding:6px 13px;border-radius:50px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--bdr);background:var(--surf2);color:var(--tx2);white-space:nowrap;flex-shrink:0;transition:all .12s;}
+.gtab.on{background:var(--acc-l);border-color:var(--acc);color:var(--acc);}
+
+/* search bar */
+.srch-wrap{position:relative;padding:10px 20px 0;flex-shrink:0;}
+.srch-inp{width:100%;padding:11px 36px 11px 40px;background:var(--surf);border:1.5px solid var(--bdr);border-radius:50px;font-size:14px;color:var(--tx);outline:none;transition:border .15s;}
+.srch-inp:focus{border-color:var(--acc);}
+.srch-icon{position:absolute;left:33px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+.srch-x{position:absolute;right:33px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:16px;color:var(--tx3);cursor:pointer;display:none;padding:4px;line-height:1;}
+
+/* dropdown — KEY: position fixed so it overlays everything */
+.drop{position:fixed;left:0;right:0;background:var(--surf);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);z-index:450;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:55vh;overflow-y:auto;}
+.drop.show{display:block;}
+.drop-inner{max-width:430px;margin:0 auto;}
+.ditem{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;border-bottom:1px solid var(--bdr);transition:background .1s;}
+.ditem:last-child{border-bottom:none;}
+.ditem:active{background:var(--surf2);}
+
+/* card image in dropdown */
+.dimg-wrap{flex-shrink:0;width:38px;height:53px;border-radius:5px;overflow:hidden;background:var(--surf2);display:flex;align-items:center;justify-content:center;position:relative;}
+.dimg-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+.dimg-ph{font-size:18px;}
+.dtxt{flex:1;min-width:0;}
+.dtxt .dn{font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dtxt .dn strong{color:var(--acc);}
+.dtxt .did{font-size:11px;color:var(--tx2);margin-top:1px;}
+.dtxt .drar{display:inline-flex;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-top:3px;}
+.rar-L{background:#fff3bf;color:#6b4c00;}.rar-SR{background:var(--pur-l);color:var(--pur);}
+.rar-R{background:var(--blu-l);color:var(--blu);}.rar-UC{background:var(--acc-l);color:var(--acc);}
+.rar-C{background:var(--surf2);color:var(--tx2);}.rar-SEC{background:var(--red-l);color:var(--red);}
+.rar-SP{background:#fff3bf;color:#6b4c00;}.rar-TR{background:#fff3bf;color:#6b4c00;}
+@media(prefers-color-scheme:dark){
+  .rar-L{background:#5a3e00;color:#ffd43b;}.rar-SR{background:var(--pur-l);color:var(--pur);}
+  .rar-R{background:var(--blu-l);color:var(--blu);}.rar-C{background:var(--surf2);color:var(--tx2);}
+}
+.dload{padding:16px 20px;text-align:center;color:var(--tx2);font-size:13px;}
+.drop-status{padding:8px 20px;font-size:11px;color:var(--tx3);background:var(--surf2);display:flex;align-items:center;gap:6px;flex-shrink:0;}
+
+/* portfolio bar */
+.pbar2{background:var(--surf);border-bottom:1px solid var(--bdr);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.citem{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--bdr);align-items:flex-start;cursor:pointer;}
+.citem:last-child{border-bottom:none;}
+.cthumb{width:44px;height:62px;border-radius:5px;object-fit:cover;flex-shrink:0;background:var(--surf2);}
+.cph{width:44px;height:62px;border-radius:5px;flex-shrink:0;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.cinfo{flex:1;min-width:0;}
+.cname{font-size:13px;font-weight:700;}
+.cmeta{font-size:11px;color:var(--tx2);margin-top:2px;}
+.gbadge{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;background:var(--amb-l);color:var(--amb);}
+.spark{display:flex;align-items:flex-end;gap:2px;height:16px;margin-top:5px;}
+.sbar{width:5px;border-radius:2px 2px 0 0;background:var(--acc);opacity:.6;min-height:2px;}
+.ebay-btn{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--surf2);border-radius:var(--rsm);border:1px solid var(--bdr);text-decoration:none;color:var(--tx);margin-bottom:10px;}
+.ebay-btn .el{font-size:13px;font-weight:600;}
+.ebay-btn .es{font-size:11px;color:var(--tx2);margin-top:1px;}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bdr);}
+.hrow:last-child{border-bottom:none;}
+.conf-img-box{width:80px;height:112px;border-radius:8px;overflow:hidden;background:var(--surf2);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
+.conf-img-box img{width:100%;height:100%;object-fit:cover;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="hdr"><h1>WealthTrack</h1><p id="dash-date"></p></div>
+  <div class="scr">
+    <div class="hero"><div class="lbl">Total Net Worth</div><div class="amt" id="hnw">$0</div><div class="sub" id="hsub">—</div></div>
+    <div class="sg">
+      <div class="st"><div class="sl">Assets</div><div class="sv g" id="s-a">$0</div></div>
+      <div class="st"><div class="sl">Liabilities</div><div class="sv r" id="s-l">$0</div></div>
+    </div>
+    <div class="stitle">Portfolio</div>
+    <div class="sec"><div class="card"><ul class="alist" id="dash-list"><li style="padding:16px 0;text-align:center;color:var(--tx2);font-size:13px;">No assets yet — add some!</li></ul></div></div>
+    <div class="stitle">Budget Snapshot</div>
+    <div class="sec"><div class="card" id="bsnap"><div style="text-align:center;color:var(--tx2);font-size:13px;padding:10px 0;">No budget data yet</div></div></div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- ASSETS -->
+<div class="page" id="page-assets">
+  <div class="hdr">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div><h1>Assets</h1><p>Holdings &amp; bank accounts</p></div>
+      <button class="btn bp bsm" onclick="openM('m-asset')" style="margin-bottom:2px;">+ Add</button>
+    </div>
+  </div>
+  <div class="scr">
+    <div class="stitle">Bank Accounts</div>
+    <div class="sec"><div class="card">
+      <p style="font-size:13px;color:var(--tx2);margin-bottom:12px;">Enter your bank balances manually — they roll into your net worth automatically.</p>
+      <button class="btn bp bsm" onclick="openM('m-bank')">+ Add Bank Account</button>
+      <ul class="alist" id="bank-list" style="margin-top:10px;"></ul>
+    </div></div>
+    <div class="stitle">Other Assets</div>
+    <div id="acats"><div class="sec"><div class="card" style="text-align:center;color:var(--tx2);font-size:13px;padding:20px;">No assets yet — tap + Add above</div></div></div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- CS2 -->
+<div class="page" id="page-cs2">
+  <div class="hdr"><h1>CS2 Skins</h1><p>Live inventory via steamwebapi.com</p></div>
+  <div class="scr">
+    <div style="height:12px;"></div>
+    <!-- API key entry -->
+    <div class="sec"><div class="card" id="cs2-key-card">
+      <div class="ct">steamwebapi.com Key</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input class="fi" id="cs2-key-inp" type="password" placeholder="Paste your API key here" style="flex:1;font-size:13px;">
+        <button class="btn bp bsm" onclick="saveCS2Key()">Save</button>
+      </div>
+      <p style="font-size:11px;color:var(--tx2);">Get your free key at <a href="https://www.steamwebapi.com" target="_blank" style="color:var(--acc);">steamwebapi.com</a> — login with Steam, copy key from dashboard.</p>
+      <div id="cs2-key-status" style="font-size:11px;margin-top:6px;color:var(--tx3);">No key saved</div>
+    </div></div>
+
+    <!-- Steam URL + load button -->
+    <div class="sec" style="margin-top:10px;"><div class="card">
+      <div class="ct">Your Steam Profile</div>
+      <div style="display:flex;gap:8px;">
+        <input class="fi" id="steam-url" placeholder="https://steamcommunity.com/profiles/…" style="flex:1;font-size:13px;">
+        <button class="btn bp bsm" onclick="loadInventory()">Load</button>
+      </div>
+      <p style="font-size:11px;color:var(--tx2);margin-top:6px;">Inventory must be set to <strong>Public</strong> in Steam privacy settings.</p>
+    </div></div>
+
+    <!-- Loading -->
+    <div id="cs2-load" style="display:none;text-align:center;padding:36px;">
+      <div style="font-size:13px;color:var(--tx2);margin-bottom:10px;">Loading your inventory…</div>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+
+    <!-- Inventory display -->
+    <div id="cs2-con" style="display:none;">
+      <div class="sec" style="margin-top:10px;"><div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="ct" style="margin:0;">Inventory Summary</div>
+          <button onclick="loadInventory()" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--acc);font-weight:600;">↻ Refresh</button>
+        </div>
+        <div class="sg" style="margin:0 0 12px;">
+          <div class="st"><div class="sl">Skins</div><div class="sv" id="cs-cnt">0</div></div>
+          <div class="st"><div class="sl">Total Value</div><div class="sv g" id="cs-tot">$0</div></div>
+        </div>
+        <ul class="alist" id="cs-list"></ul>
+      </div></div>
+    </div>
+
+    <div id="cs2-empty" class="empty" style="display:none;">
+      <div class="ei">🎮</div>
+      <p id="cs2-empty-msg">Enter your API key and Steam URL above, then tap Load.</p>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- CARDS -->
+<div class="page" id="page-cards">
+  <div class="hdr">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div><h1>Cards</h1><p id="cards-sub">Your collection</p></div>
+    </div>
+  </div>
+
+  <!-- portfolio summary -->
+  <div class="pbar2" id="pbar" style="display:none;">
+    <div><div style="font-size:11px;color:var(--tx2);">Collection Value</div><div style="font-size:20px;font-weight:700;" id="port-val">$0.00</div></div>
+    <div style="text-align:right;"><div style="font-size:11px;color:var(--tx2);" id="port-cnt">0 cards</div></div>
+  </div>
+
+  <!-- game filter tabs -->
+  <div class="game-row">
+    <div class="gtab on" data-g="all" onclick="fGame(this)">All</div>
+    <div class="gtab" data-g="onepiece" onclick="fGame(this)">🏴‍☠️ One Piece</div>
+    <div class="gtab" data-g="pokemon" onclick="fGame(this)">⚡ Pokémon</div>
+    <div class="gtab" data-g="nfl" onclick="fGame(this)">🏈 NFL</div>
+    <div class="gtab" data-g="nba" onclick="fGame(this)">🏀 NBA</div>
+  </div>
+
+  <!-- db status + search -->
+  <div class="drop-status" id="db-status" style="display:none;">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span id="db-status-txt">Loading card database…</span>
+  </div>
+
+  <div class="srch-wrap" id="srch-wrap">
+    <span class="srch-icon">🔍</span>
+    <input class="srch-inp" id="srch-inp" placeholder="Search One Piece cards…" autocomplete="off" oninput="onSearch(this.value)" onfocus="onSearch(this.value)">
+    <button class="srch-x" id="srch-x" onclick="clearSearch()">✕</button>
+  </div>
+
+  <!-- autocomplete dropdown — rendered outside scroll so it overlays -->
+  <div class="drop" id="drop"><div class="drop-inner" id="drop-inner"></div></div>
+
+  <!-- portfolio list -->
+  <div class="scr" id="cards-scr" style="padding-top:4px;">
+    <div class="sec" style="margin-top:12px;"><div class="card"><ul class="alist" id="port-list">
+      <li style="padding:20px 0;text-align:center;color:var(--tx2);font-size:13px;">Search above to add cards · tap a card to update price</li>
+    </ul></div></div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div class="page" id="page-budget">
+  <div class="hdr"><h1>Budget</h1><p id="b-month"></p></div>
+  <div class="scr">
+    <div style="height:12px;"></div>
+    <div class="sec"><div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+        <div class="ct" style="margin:0;">Monthly Overview</div>
+        <button class="btn bp bsm" onclick="openM('m-budget')">+ Add</button>
+      </div>
+      <div class="sg" style="margin:0 0 9px;"><div class="st"><div class="sl">Income</div><div class="sv g" id="b-inc">$0</div></div><div class="st"><div class="sl">Expenses</div><div class="sv r" id="b-exp">$0</div></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-size:13px;font-weight:600;">Saved</span><span style="font-size:14px;font-weight:700;" id="b-sav">$0</span></div>
+      <div class="pb"><div class="pf" id="b-prog" style="width:0%;background:var(--acc);"></div></div>
+      <div style="font-size:11px;color:var(--tx2);margin-top:3px;text-align:right;" id="b-rate">0% savings rate</div>
+    </div></div>
+    <div class="stitle">By Category</div>
+    <div class="sec"><div class="card" id="b-cats"><div style="text-align:center;color:var(--tx2);font-size:13px;padding:12px 0;">No items yet</div></div></div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<nav class="tabbar">
+  <div class="tab active" onclick="go('dashboard')" id="tab-dashboard">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </div>
+  <div class="tab" onclick="go('assets')" id="tab-assets">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>Assets</span>
+  </div>
+  <div class="tab" onclick="go('cs2')" id="tab-cs2">
+    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span>CS2</span>
+  </div>
+  <div class="tab" onclick="go('cards')" id="tab-cards">
+    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    <span>Cards</span>
+  </div>
+  <div class="tab" onclick="go('budget')" id="tab-budget">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    <span>Budget</span>
+  </div>
+</nav>
+
+<!-- MODAL: ADD ASSET -->
+<div class="mo" id="m-asset"><div class="modal">
+  <div class="mh"></div><h2>Add Asset</h2>
+  <div class="fg"><label class="fl">Name</label><input class="fi" id="a-n" placeholder="e.g. S&P 500 ETF, Bitcoin…"></div>
+  <div class="fg"><label class="fl">Category</label>
+    <select class="fi" id="a-c"><option value="investments">📈 Investments</option><option value="crypto">₿ Crypto</option><option value="real-estate">🏠 Real Estate</option><option value="cash">💵 Cash & Savings</option><option value="retirement">🏦 Retirement</option><option value="collectibles">🃏 Collectibles</option><option value="vehicles">🚗 Vehicles</option><option value="liabilities">📉 Liability / Debt</option><option value="other">📦 Other</option></select>
+  </div>
+  <div class="fg"><label class="fl">Value (USD)</label><input class="fi" id="a-v" placeholder="0.00" type="number" step="0.01" min="0"></div>
+  <div class="fg"><label class="fl">Notes (optional)</label><input class="fi" id="a-no" placeholder="e.g. Fidelity account…"></div>
+  <div style="display:flex;gap:9px;margin-top:4px;"><button class="btn bo bsm" style="flex:1" onclick="closeM('m-asset')">Cancel</button><button class="btn bp" style="flex:2" onclick="saveAsset()">Save</button></div>
+</div></div>
+
+<!-- MODAL: ADD BANK -->
+<div class="mo" id="m-bank"><div class="modal">
+  <div class="mh"></div><h2>Add Bank Account</h2>
+  <div class="fg"><label class="fl">Bank Name</label><input class="fi" id="bk-name" placeholder="e.g. Bank of America Checking"></div>
+  <div class="fg"><label class="fl">Account Type</label>
+    <select class="fi" id="bk-type"><option value="checking">Checking</option><option value="savings">Savings</option><option value="roth-ira">Roth IRA</option><option value="brokerage">Brokerage</option><option value="other">Other</option></select>
+  </div>
+  <div class="fg"><label class="fl">Current Balance (USD)</label><input class="fi" id="bk-bal" placeholder="0.00" type="number" step="0.01"></div>
+  <div style="display:flex;gap:9px;"><button class="btn bo bsm" style="flex:1" onclick="closeM('m-bank')">Cancel</button><button class="btn bp" style="flex:2" onclick="saveBank()">Save</button></div>
+</div></div>
+
+<!-- MODAL: CONFIRM CARD (after tapping dropdown) -->
+<div class="mo" id="m-conf"><div class="modal">
+  <div class="mh"></div><h2>Add to Portfolio</h2>
+  <div class="conf-img-box"><span id="conf-ph" style="font-size:32px;">🏴‍☠️</span><img id="conf-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;"></div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:15px;font-weight:700;" id="conf-name"></div>
+    <div style="font-size:12px;color:var(--tx2);margin-top:3px;" id="conf-meta"></div>
+  </div>
+  <div class="fg"><label class="fl">Condition</label>
+    <div class="chips" id="cond-chips">
+      <div class="chip on" data-g="raw" onclick="pChip(this,'cond-chips')">Raw</div>
+      <div class="chip" data-g="graded" onclick="pChip(this,'cond-chips')">Graded</div>
+    </div>
+  </div>
+  <div id="grade-opts" style="display:none;"><div class="fg"><div style="display:flex;gap:8px;">
+    <div style="flex:1;"><label class="fl">Company</label><select class="fi" id="g-co"><option>PSA</option><option>BGS</option><option>CGC</option><option>SGC</option></select></div>
+    <div style="flex:1;"><label class="fl">Grade</label><select class="fi" id="g-gr"><option>10</option><option>9.5</option><option>9</option><option>8.5</option><option>8</option><option>7</option></select></div>
+  </div></div></div>
+  <div class="fg"><label class="fl">Quantity</label><input class="fi" id="conf-qty" type="number" min="1" value="1"></div>
+  <div class="fg">
+    <label class="fl">Price per card (USD)</label>
+    <a id="conf-ebay" href="#" target="_blank" class="ebay-btn"><div><div class="el">🔍 Check eBay sold listings ↗</div><div class="es">View recent sales · enter avg of last 5 below</div></div></a>
+    <input class="fi" id="conf-price" type="number" step="0.01" min="0" placeholder="Enter price from eBay">
+  </div>
+  <div style="display:flex;gap:9px;margin-top:4px;"><button class="btn bo bsm" style="flex:1" onclick="closeM('m-conf')">Cancel</button><button class="btn bp" style="flex:2" onclick="saveCard()">Add to Portfolio</button></div>
+</div></div>
+
+<!-- MODAL: CARD DETAIL -->
+<div class="mo" id="m-det"><div class="modal">
+  <div class="mh"></div>
+  <div style="display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;">
+    <div style="width:54px;height:76px;border-radius:6px;overflow:hidden;background:var(--surf2);flex-shrink:0;display:flex;align-items:center;justify-content:center;"><img id="det-img" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:none;"><span id="det-ph" style="font-size:22px;">🏴‍☠️</span></div>
+    <div style="flex:1;"><div style="font-size:15px;font-weight:700;" id="det-name"></div><div style="font-size:12px;color:var(--tx2);margin-top:2px;" id="det-meta"></div><div style="font-size:22px;font-weight:700;color:var(--acc);margin-top:6px;" id="det-price"></div></div>
+  </div>
+  <div class="ct">Price History</div>
+  <div id="det-hist" style="margin-bottom:14px;"></div>
+  <a id="det-ebay" href="#" target="_blank" class="ebay-btn" style="margin-bottom:12px;"><div><div class="el">🔍 Check eBay sold listings ↗</div><div class="es">See recent sales to update price</div></div></a>
+  <div class="fg"><label class="fl">Update price (USD)</label><input class="fi" id="det-px" type="number" step="0.01" min="0" placeholder="Enter latest price from eBay"></div>
+  <div style="display:flex;gap:8px;margin-top:4px;"><button class="btn bsm" style="color:var(--red);border:1.5px solid var(--red);background:transparent;" onclick="delCard()">Remove</button><button class="btn bo bsm" style="flex:1" onclick="closeM('m-det')">Close</button><button class="btn bp" style="flex:1" onclick="updPrice()">Update</button></div>
+</div></div>
+
+<!-- MODAL: BUDGET -->
+<div class="mo" id="m-budget"><div class="modal">
+  <div class="mh"></div><h2>Add Budget Item</h2>
+  <div class="fg"><label class="fl">Type</label><div class="chips" id="btype-chips"><div class="chip on" data-v="income" onclick="pChip(this,'btype-chips')">Income</div><div class="chip" data-v="expense" onclick="pChip(this,'btype-chips')">Expense</div></div></div>
+  <div class="fg"><label class="fl">Description</label><input class="fi" id="b-d" placeholder="e.g. Salary, Rent…"></div>
+  <div class="fg"><label class="fl">Category</label>
+    <select class="fi" id="b-c"><option value="salary">💼 Salary</option><option value="housing">🏠 Housing</option><option value="food">🍔 Food</option><option value="transport">🚗 Transport</option><option value="utilities">💡 Utilities</option><option value="subscriptions">📱 Subscriptions</option><option value="entertainment">🎮 Entertainment</option><option value="health">❤️ Health</option><option value="savings">💰 Savings</option><option value="other">📦 Other</option></select>
+  </div>
+  <div class="fg"><label class="fl">Amount (USD)</label><input class="fi" id="b-a" placeholder="0.00" type="number" step="0.01" min="0"></div>
+  <div style="display:flex;gap:9px;margin-top:4px;"><button class="btn bo bsm" style="flex:1" onclick="closeM('m-budget')">Cancel</button><button class="btn bp" style="flex:2" onclick="saveBudget()">Save</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+const SK='wt_v10';
+let S=(()=>{try{const d=localStorage.getItem(SK);return d?JSON.parse(d):null;}catch(e){}return null;})()||
+  {assets:[],budget:[],cards:[],skins:[],banks:[]};
+const sv=()=>{try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}};
+
+// ── UTILS ──────────────────────────────────────────────────
+const fmt=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtS=n=>{n=Number(n||0);if(Math.abs(n)>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(Math.abs(n)>=1e3)return'$'+(n/1e3).toFixed(1)+'K';return fmt(n);};
+const toast=msg=>{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);};
+const openM=id=>document.getElementById(id).classList.add('open');
+const closeM=id=>document.getElementById(id).classList.remove('open');
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+const pChip=(el,gid)=>{document.getElementById(gid).querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');if(gid==='cond-chips')document.getElementById('grade-opts').style.display=el.dataset.g==='graded'?'block':'none';};
+
+function go(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='dashboard')rdash();
+  if(tab==='assets')rassets();
+  if(tab==='budget')rbudget();
+  if(tab==='cards'){rcards();if(!opDB)initDB();}
+  if(tab==='cs2')rcs2();
+  closeDrop();
+}
+
+// ── ONE PIECE DATABASE ─────────────────────────────────────
+// Fetched once from GitHub raw JSON and cached in localStorage
+// Source: buhbbl/punk-records — static versioned OPTCG dataset
+// Card images from en.onepiece-cardgame.com CDN (public, no auth)
+
+const DB_CACHE_KEY = 'wt_opdb_v2';
+const DB_URLS = [
+  // Index file with all cards keyed by ID — fetched from GitHub raw
+  'https://raw.githubusercontent.com/buhbbl/punk-records/main/english/index/cards_by_id.json'
+];
+let opDB = null; // { "OP01-001": { name, rarity, set, ... }, ... }
+let opArr = []; // flat array for searching
+let dbLoading = false;
+
+function cardImage(id) {
+  // Official OPTCG CDN — no auth, no CORS issues
+  // Format: https://en.onepiece-cardgame.com/images/cardlist/card/OP01-001.jpg
+  if(!id) return '';
+  return `https://en.onepiece-cardgame.com/images/cardlist/card/${id}.png`;
+}
+
+async function initDB() {
+  if(opDB || dbLoading) return;
+  dbLoading = true;
+  const statusEl = document.getElementById('db-status');
+  const statusTxt = document.getElementById('db-status-txt');
+  statusEl.style.display = 'flex';
+  statusTxt.textContent = 'Loading card database…';
+
+  // Try cache first
+  try {
+    const cached = localStorage.getItem(DB_CACHE_KEY);
+    if(cached) {
+      opDB = JSON.parse(cached);
+      opArr = Object.entries(opDB).map(([id,c])=>({id,...c}));
+      statusEl.style.display = 'none';
+      dbLoading = false;
+      return;
+    }
+  } catch(e) {}
+
+  // Fetch from GitHub
+  try {
+    statusTxt.textContent = 'Downloading One Piece card list…';
+    const r = await fetch(DB_URLS[0]);
+    if(!r.ok) throw new Error('fetch failed');
+    const data = await r.json();
+    opDB = data;
+    opArr = Object.entries(data).map(([id,c])=>({id,...c}));
+    // Cache it — may be large, handle quota exceeded
+    try { localStorage.setItem(DB_CACHE_KEY, JSON.stringify(data)); } catch(e) {}
+    statusEl.style.display = 'none';
+    statusTxt.textContent = `${opArr.length} cards loaded`;
+    dbLoading = false;
+  } catch(e) {
+    statusTxt.textContent = 'Could not load card database — search still works via eBay';
+    dbLoading = false;
+    setTimeout(()=>statusEl.style.display='none', 3000);
+  }
+}
+
+// ── CARD SEARCH ────────────────────────────────────────────
+let acTimer = null;
+let pending = null;
+let detId = null;
+let fgame = 'all';
+const gEmoji = g => g==='onepiece'?'🏴‍☠️':g==='pokemon'?'⚡':g==='nfl'?'🏈':'🏀';
+const lpx = c => { const ph=c.priceHistory||[]; return ph.length?ph[ph.length-1].price:0; };
+
+function fGame(el){document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('on'));el.classList.add('on');fgame=el.dataset.g;rcards();}
+
+function onSearch(val) {
+  clearTimeout(acTimer);
+  const drop = document.getElementById('drop');
+  const inner = document.getElementById('drop-inner');
+  const xBtn = document.getElementById('srch-x');
+  xBtn.style.display = val ? 'block' : 'none';
+  if(!val || val.length < 2) { closeDrop(); return; }
+
+  // Position dropdown below search bar
+  const wrap = document.getElementById('srch-wrap');
+  const rect = wrap.getBoundingClientRect();
+  drop.style.top = (rect.bottom) + 'px';
+
+  inner.innerHTML = '<div class="dload"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  drop.classList.add('show');
+  acTimer = setTimeout(() => doSearch(val), 300);
+}
+
+function closeDrop() {
+  document.getElementById('drop').classList.remove('show');
+}
+
+function clearSearch() {
+  document.getElementById('srch-inp').value = '';
+  document.getElementById('srch-x').style.display = 'none';
+  closeDrop();
+}
+
+// Close drop on outside tap
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('srch-wrap');
+  const drop = document.getElementById('drop');
+  if(!wrap.contains(e.target) && !drop.contains(e.target)) closeDrop();
+});
+
+async function doSearch(q) {
+  const inner = document.getElementById('drop-inner');
+  const ql = q.toLowerCase();
+
+  // First check local One Piece DB
+  if(opDB && opArr.length) {
+    const local = opArr.filter(c => {
+      const n = (c.name||'').toLowerCase();
+      const id = (c.id||'').toLowerCase();
+      return n.includes(ql) || id.includes(ql);
+    }).slice(0, 12);
+    if(local.length) { renderDropResults(local, q); return; }
+  }
+
+  // Fall back to eBay backend search
+  try {
+    const game = document.querySelector('.gtab.on')?.dataset.g || 'onepiece';
+    // Extract card ID from query if present e.g. "OP13-012"
+    const cardIdMatch = q.match(/[A-Z]{2,5}-?\d{3}/i);
+    const cardId = cardIdMatch ? cardIdMatch[0].toUpperCase() : '';
+    let url = `/.netlify/functions/cards?q=${encodeURIComponent(q)}&game=${encodeURIComponent(game)}`;
+    if(cardId) url += `&cardid=${encodeURIComponent(cardId)}`;
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('Search failed');
+    const data = await r.json();
+    // New format: { results, avgPrice, priceCount }
+    const results = data.results || data;
+    if(results && results.length && !results.error) {
+      const adapted = results.map(r => ({
+        id: cardId || '', name: r.name, rarity: '', image: r.image||'',
+        price: r.price||0, avgPrice: data.avgPrice||0,
+        priceCount: data.priceCount||0,
+        game: r.game||game, fromEbay: true,
+        ebaySearchQ: data.searchQ||''
+      }));
+      renderDropResults(adapted, q);
+    } else {
+      showEbayFallback(q);
+    }
+  } catch(e) {
+    showEbayFallback(q);
+  }
+}
+
+function showEbayFallback(q) {
+  const inner = document.getElementById('drop-inner');
+  const game = document.querySelector('.gtab.on')?.dataset.g || 'onepiece';
+  const gameTag = game==='onepiece'?'One Piece card':game==='pokemon'?'Pokemon card':game==='nfl'?'NFL card':'NBA card';
+  const ebayQ = encodeURIComponent(`${q} ${gameTag}`);
+  inner.innerHTML = `
+    <div class="dload" style="text-align:left;">
+      <div style="margin-bottom:10px;font-size:13px;font-weight:600;">No results for "${q}"</div>
+      <a href="https://www.ebay.com/sch/i.html?_nkw=${ebayQ}&LH_Sold=1&LH_Complete=1" target="_blank" style="display:block;padding:10px 0;color:var(--acc);font-size:13px;font-weight:600;">🔍 Search eBay sold listings ↗</a>
+      <div style="height:1px;background:var(--bdr);margin:4px 0;"></div>
+      <button class="btn bp bsm" style="margin-top:8px;" onclick="manualAdd('${q.replace(/'/g,"\\'")}')">+ Add "${q}" manually</button>
+    </div>`;
+}
+
+function renderDropResults(results, q) {
+  const inner = document.getElementById('drop-inner');
+  const ql = q.toLowerCase();
+  inner.innerHTML = results.map((c, i) => {
+    const name = c.name || c.id;
+    // Highlight matching text
+    const re = new RegExp(`(${ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    const hl = name.replace(re, '<strong>$1</strong>');
+    const imgUrl = cardImage(c.id);
+    const rar = c.rarity || '';
+    const setName = c.id ? c.id.split('-')[0] : '';
+    return `<div class="ditem" onclick="selectCard(${i})">
+      <div class="dimg-wrap">
+        <img src="${imgUrl}" alt="" loading="lazy"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="dimg-ph" style="display:none;">🏴‍☠️</div>
+      </div>
+      <div class="dtxt">
+        <div class="dn">${hl}</div>
+        <div class="did">${c.id ? c.id+' ·' : ''} ${setName||c.game||''}</div>
+        ${rar ? `<span class="drar rar-${rar}">${rar}</span>` : ''}
+        ${c.avgPrice > 0 ? `<div class="dp">~$${c.avgPrice.toFixed(2)} avg sold</div>` : c.price > 0 ? `<div class="dp">$${c.price.toFixed(2)} sold</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  // Store results for selection
+  document.getElementById('drop')._results = results;
+}
+
+function selectCard(i) {
+  const results = document.getElementById('drop')._results || [];
+  pending = results[i];
+  if(!pending) return;
+  closeDrop();
+  clearSearch();
+  populateConfirm(pending);
+  openM('m-conf');
+}
+
+function manualAdd(name) {
+  closeDrop();
+  clearSearch();
+  pending = { id: '', name, rarity: '', manual: true };
+  populateConfirm(pending);
+  openM('m-conf');
+}
+
+function populateConfirm(card) {
+  const img = document.getElementById('conf-img');
+  const ph = document.getElementById('conf-ph');
+  const imgUrl = card.image || (card.id ? cardImage(card.id) : '');
+  if(imgUrl) {
+    img.src = imgUrl;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+    img.onerror = () => { img.style.display='none'; ph.style.display='block'; };
+  } else {
+    img.style.display = 'none';
+    ph.style.display = 'block';
+  }
+  document.getElementById('conf-name').textContent = card.name || card.id;
+  const metaParts = [card.id].filter(Boolean);
+  if(card.fromEbay && card.priceCount > 0) metaParts.push(`avg of ${card.priceCount} eBay sales`);
+  document.getElementById('conf-meta').textContent = metaParts.join(' · ');
+  // Auto-fill avg eBay price
+  const avg = card.avgPrice || card.price || 0;
+  if(avg > 0) {
+    document.getElementById('conf-price').value = avg.toFixed(2);
+  } else {
+    document.getElementById('conf-price').value = '';
+  }
+  document.getElementById('conf-qty').value = '1';
+  document.querySelectorAll('#cond-chips .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelector('#cond-chips [data-g="raw"]').classList.add('on');
+  document.getElementById('grade-opts').style.display = 'none';
+  updConfEbay();
+}
+
+function updConfEbay() {
+  if(!pending) return;
+  const isG = document.querySelector('#cond-chips [data-g="graded"]')?.classList.contains('on');
+  const gameTag = (pending.game||'onepiece')==='onepiece'?'One Piece card':
+    pending.game==='pokemon'?'Pokemon card':
+    pending.game==='nfl'?'NFL card':'NBA card';
+  // Always include card ID in search for accuracy
+  let q = pending.name || pending.id || '';
+  if(pending.id) q += ' ' + pending.id;
+  q += ' ' + gameTag;
+  if(isG) { const co=document.getElementById('g-co').value, gr=document.getElementById('g-gr').value; q+=` ${co} ${gr}`; }
+  document.getElementById('conf-ebay').href = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1&_sop=13`;
+}
+
+function saveCard() {
+  if(!pending) { toast('No card selected'); return; }
+  const price = parseFloat(document.getElementById('conf-price').value) || 0;
+  const qty = parseInt(document.getElementById('conf-qty').value) || 1;
+  const isG = document.querySelector('#cond-chips [data-g="graded"]')?.classList.contains('on');
+  const today = new Date().toISOString().slice(0,10);
+  S.cards.push({
+    id: Date.now(),
+    name: pending.name || pending.id,
+    cardId: pending.id || '',
+    rarity: pending.rarity || '',
+    image: pending.id ? cardImage(pending.id) : '',
+    game: 'onepiece',
+    qty, isGraded: isG,
+    company: isG ? document.getElementById('g-co').value : null,
+    grade: isG ? document.getElementById('g-gr').value : null,
+    priceHistory: price > 0 ? [{price, date: today}] : [],
+    added: today
+  });
+  sv();
+  closeM('m-conf');
+  rcards(); rdash();
+  toast(`${pending.name||pending.id} added!`);
+  pending = null;
+}
+
+// ── RENDER CARDS ──────────────────────────────────────────
+function rcards() {
+  const all = fgame==='all' ? S.cards : S.cards.filter(c=>c.game===fgame);
+  const total = S.cards.reduce((s,c)=>s+(lpx(c)*(c.qty||1)),0);
+  const count = S.cards.reduce((s,c)=>s+(c.qty||1),0);
+  document.getElementById('pbar').style.display = S.cards.length ? 'flex' : 'none';
+  document.getElementById('port-val').textContent = fmt(total);
+  document.getElementById('port-cnt').textContent = count+' card'+(count!==1?'s':'');
+  document.getElementById('cards-sub').textContent = S.cards.length
+    ? `${S.cards.length} cards · ${fmt(total)} total` : 'Your collection';
+  const list = document.getElementById('port-list');
+  if(!all.length) {
+    list.innerHTML = `<li style="padding:20px 0;text-align:center;color:var(--tx2);font-size:13px;">${fgame!=='all'?'No cards for this game yet':'Search above to add cards'}</li>`;
+    return;
+  }
+  list.innerHTML = all.map(card => {
+    const lp = lpx(card);
+    const ph = card.priceHistory||[];
+    const prev = ph.length>=2 ? ph[ph.length-2].price : null;
+    const chg = prev ? ((lp-prev)/prev*100) : null;
+    const gbadge = card.isGraded ? `<span class="gbadge">${card.company} ${card.grade}</span>` : '';
+    const rarBadge = card.rarity ? `<span class="drar rar-${card.rarity}" style="margin-right:4px;">${card.rarity}</span>` : '';
+    const spark = ph.length>1 ? '<div class="spark">'+ph.slice(-7).map(h=>`<div class="sbar" style="height:${Math.max(2,Math.round((h.price/Math.max(...ph.map(x=>x.price)))*16))}px;"></div>`).join('')+'</div>' : '';
+    return `<li class="citem" onclick="openDet(${card.id})">
+      ${card.image
+        ? `<img class="cthumb" src="${card.image}" onerror="this.className='cph';this.textContent='🏴‍☠️';this.removeAttribute('src')" alt="">`
+        : `<div class="cph">${gEmoji(card.game)}</div>`}
+      <div class="cinfo">
+        <div class="cname">${card.name}${card.qty>1?` <span style="font-size:11px;font-weight:400;color:var(--tx2);">×${card.qty}</span>`:''}</div>
+        <div class="cmeta">${card.cardId||card.game}</div>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">${rarBadge}${gbadge}</div>
+        ${spark}
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:15px;font-weight:700;color:var(--acc);">${lp?fmt(lp*(card.qty||1)):'—'}</div>
+        ${lp&&card.qty>1?`<div style="font-size:10px;color:var(--tx2);">${fmt(lp)} ea.</div>`:''}
+        ${chg!==null?`<div style="font-size:10px;color:${chg>=0?'var(--acc)':'var(--red)'};">${chg>=0?'▲':'▼'}${Math.abs(chg).toFixed(1)}%</div>`:''}
+      </div>
+    </li>`;
+  }).join('');
+}
+
+function openDet(id) {
+  const card = S.cards.find(c=>c.id===id); if(!card) return; detId=id;
+  const img=document.getElementById('det-img'), ph=document.getElementById('det-ph');
+  if(card.image){img.src=card.image;img.style.display='block';ph.style.display='none';}
+  else{img.style.display='none';ph.style.display='block';ph.textContent=gEmoji(card.game);}
+  document.getElementById('det-name').textContent=card.name+(card.isGraded?` (${card.company} ${card.grade})`:'');
+  document.getElementById('det-meta').textContent=card.cardId||card.game;
+  document.getElementById('det-price').textContent=lpx(card)?fmt(lpx(card)):'No price yet';
+  document.getElementById('det-px').value='';
+  const hist=card.priceHistory||[];
+  document.getElementById('det-hist').innerHTML=!hist.length
+    ?'<div style="font-size:13px;color:var(--tx2);padding:6px 0;">No price history yet</div>'
+    :hist.slice().reverse().map((h,i,arr)=>{const prev=arr[i+1];const chg=prev?((h.price-prev.price)/prev.price*100):null;return`<div class="hrow"><span style="font-size:12px;color:var(--tx2);">${h.date}</span><div><span style="font-size:13px;font-weight:700;">${fmt(h.price)}</span>${chg!==null?`<span style="font-size:10px;margin-left:6px;color:${chg>=0?'var(--acc)':'var(--red)'};">${chg>=0?'▲':'▼'}${Math.abs(chg).toFixed(1)}%</span>`:''}</div></div>`;}).join('');
+  const gameTag=card.game==='onepiece'?'One Piece card':card.game==='pokemon'?'Pokemon card':card.game==='nfl'?'NFL card':'NBA card';
+  let q=card.name;
+  if(card.cardId)q+=' '+card.cardId;
+  q+=' '+gameTag;
+  if(card.isGraded)q+=` ${card.company} ${card.grade}`;
+  document.getElementById('det-ebay').href=`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1&_sop=13`;
+  openM('m-det');
+}
+function updPrice(){
+  const price=parseFloat(document.getElementById('det-px').value);if(!price||price<=0){toast('Enter a valid price');return;}
+  const card=S.cards.find(c=>c.id===detId);if(!card)return;
+  if(!card.priceHistory)card.priceHistory=[];
+  const today=new Date().toISOString().slice(0,10);
+  const last=card.priceHistory.slice(-1)[0];
+  if(last&&last.date===today)last.price=price;else card.priceHistory.push({price,date:today});
+  sv();closeM('m-det');rcards();rdash();toast('Price updated!');
+}
+function delCard(){S.cards=S.cards.filter(c=>c.id!==detId);sv();closeM('m-det');rcards();rdash();toast('Removed');}
+
+// ── ASSETS ────────────────────────────────────────────────
+const CAT={investments:{l:'Investments',i:'📈'},crypto:{l:'Crypto',i:'₿'},'real-estate':{l:'Real Estate',i:'🏠'},cash:{l:'Cash & Savings',i:'💵'},retirement:{l:'Retirement',i:'🏦'},collectibles:{l:'Collectibles',i:'🃏'},vehicles:{l:'Vehicles',i:'🚗'},liabilities:{l:'Liabilities',i:'📉'},other:{l:'Other',i:'📦'}};
+
+function saveBank(){
+  const name=document.getElementById('bk-name').value.trim();if(!name){toast('Enter bank name');return;}
+  S.banks.push({id:Date.now(),name,type:document.getElementById('bk-type').value,balance:parseFloat(document.getElementById('bk-bal').value)||0});
+  sv();closeM('m-bank');['bk-name','bk-bal'].forEach(id=>document.getElementById(id).value='');
+  rassets();rdash();toast('Account added!');
+}
+function delBank(id){S.banks=S.banks.filter(b=>b.id!==id);sv();rassets();rdash();}
+function updateBankBal(id){
+  const b=S.banks.find(x=>x.id===id);if(!b)return;
+  const v=prompt(`Update balance for ${b.name}:`,b.balance);
+  if(v===null)return;b.balance=parseFloat(v)||0;sv();rassets();rdash();toast('Balance updated!');
+}
+function saveAsset(){
+  const n=document.getElementById('a-n').value.trim();if(!n){toast('Enter a name');return;}
+  S.assets.push({id:Date.now(),name:n,category:document.getElementById('a-c').value,value:parseFloat(document.getElementById('a-v').value)||0,notes:document.getElementById('a-no').value.trim()});
+  sv();closeM('m-asset');['a-n','a-v','a-no'].forEach(id=>document.getElementById(id).value='');
+  rassets();rdash();toast('Asset saved!');
+}
+function delAsset(id){S.assets=S.assets.filter(a=>a.id!==id);sv();rassets();rdash();}
+function rassets(){
+  const bl=document.getElementById('bank-list');
+  bl.innerHTML=S.banks.map(b=>`<li class="ai"><div class="al"><div class="aico">🏦</div><div><div class="an">${b.name}</div><div class="as">${b.type}</div></div></div><div style="text-align:right;"><div class="av">${fmt(b.balance)}</div><div style="display:flex;gap:8px;margin-top:2px;justify-content:flex-end;"><button onclick="updateBankBal(${b.id})" style="background:none;border:none;color:var(--acc);font-size:11px;cursor:pointer;font-weight:600;">Update</button><button onclick="delBank(${b.id})" style="background:none;border:none;color:var(--tx3);font-size:11px;cursor:pointer;">Remove</button></div></div></li>`).join('');
+  const el=document.getElementById('acats');
+  if(!S.assets.length){el.innerHTML='<div class="sec"><div class="card" style="text-align:center;color:var(--tx2);font-size:13px;padding:20px;">No assets yet</div></div>';return;}
+  const g={};S.assets.forEach(a=>{if(!g[a.category])g[a.category]=[];g[a.category].push(a);});
+  let h='';
+  for(const[cat,items]of Object.entries(g)){
+    const m=CAT[cat]||CAT.other;const tot=items.reduce((s,i)=>s+(Number(i.value)||0),0);
+    h+=`<div class="stitle">${m.i} ${m.l} <span style="font-size:12px;font-weight:500;color:var(--tx2);">${fmtS(tot)}</span></div><div class="sec"><div class="card"><ul class="alist">`;
+    items.forEach(item=>{h+=`<li class="ai"><div class="al"><div class="aico">${m.i}</div><div><div class="an">${item.name}</div>${item.notes?`<div class="as">${item.notes}</div>`:''}</div></div><div style="text-align:right;"><div class="av">${fmt(item.value)}</div><button onclick="delAsset(${item.id})" style="background:none;border:none;color:var(--tx3);font-size:11px;cursor:pointer;">Remove</button></div></li>`;});
+    h+='</ul></div></div>';
+  }
+  el.innerHTML=h;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function rdash(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const manA=S.assets.filter(a=>a.category!=='liabilities').reduce((s,a)=>s+(Number(a.value)||0),0);
+  const bankT=(S.banks||[]).reduce((s,b)=>s+(Number(b.balance)||0),0);
+  const skinT=(S.skins||[]).reduce((s,sk)=>s+(Number(sk.price)||0),0);
+  const cardT=S.cards.reduce((s,c)=>s+(lpx(c)*(c.qty||1)),0);
+  const liab=S.assets.filter(a=>a.category==='liabilities').reduce((s,a)=>s+(Number(a.value)||0),0);
+  const tot=manA+bankT+skinT+cardT;const nw=tot-liab;
+  document.getElementById('hnw').textContent=fmtS(nw);
+  document.getElementById('hsub').textContent=`Assets ${fmtS(tot)}  ·  Debt ${fmtS(liab)}`;
+  document.getElementById('s-a').textContent=fmtS(tot);
+  document.getElementById('s-l').textContent=fmtS(liab);
+  const all=[];
+  (S.banks||[]).forEach(b=>all.push({n:b.name,v:Number(b.balance)||0,i:'🏦',s:b.type}));
+  S.assets.forEach(a=>all.push({n:a.name,v:Number(a.value)||0,i:(CAT[a.category]||CAT.other).i,s:(CAT[a.category]||CAT.other).l}));
+  if(skinT>0)all.push({n:'CS2 Skins',v:skinT,i:'🎮',s:(S.skins||[]).length+' skins'});
+  if(cardT>0)all.push({n:'Card Collection',v:cardT,i:'🃏',s:S.cards.reduce((s,c)=>s+(c.qty||1),0)+' cards'});
+  const list=document.getElementById('dash-list');
+  if(!all.length){list.innerHTML='<li style="padding:16px 0;text-align:center;color:var(--tx2);font-size:13px;">No assets yet</li>';return;}
+  all.sort((a,b)=>b.v-a.v);
+  list.innerHTML=all.map(i=>`<li class="ai"><div class="al"><div class="aico">${i.i}</div><div><div class="an">${i.n}</div><div class="as">${i.s}</div></div></div><div class="av">${fmt(i.v)}</div></li>`).join('');
+  const mo=new Date().toISOString().slice(0,7);
+  const inc=S.budget.filter(b=>b.month===mo&&b.type==='income').reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const exp=S.budget.filter(b=>b.month===mo&&b.type==='expense').reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const snap=document.getElementById('bsnap');
+  if(!inc&&!exp){snap.innerHTML='<div style="text-align:center;color:var(--tx2);font-size:13px;padding:10px 0;">No budget data yet</div>';return;}
+  const rate=inc>0?Math.max(0,Math.min(100,Math.round(((inc-exp)/inc)*100))):0;
+  snap.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:7px;"><div><div style="font-size:10px;color:var(--tx2);font-weight:600;text-transform:uppercase;">Income</div><div style="font-size:16px;font-weight:700;color:var(--acc);">${fmt(inc)}</div></div><div style="text-align:right;"><div style="font-size:10px;color:var(--tx2);font-weight:600;text-transform:uppercase;">Expenses</div><div style="font-size:16px;font-weight:700;color:var(--red);">${fmt(exp)}</div></div></div><div class="pb"><div class="pf" style="width:${rate}%;background:var(--acc);"></div></div><div style="font-size:11px;color:var(--tx2);margin-top:3px;">${rate}% savings rate · Saved: <strong>${fmt(inc-exp)}</strong></div>`;
+}
+
+// ── CS2 — LIVE via steamwebapi.com ────────────────────────
+const WT_SH={'Factory New':'FN','Minimal Wear':'MW','Field-Tested':'FT','Well-Worn':'WW','Battle-Scarred':'BS'};
+const WT_CL={'Factory New':'wfn','Minimal Wear':'wmw','Field-Tested':'wft','Well-Worn':'www','Battle-Scarred':'wbs'};
+const WEAR_TIERS=['Factory New','Minimal Wear','Field-Tested','Well-Worn','Battle-Scarred'];
+
+function saveCS2Key(){
+  const k=document.getElementById('cs2-key-inp').value.trim();
+  if(!k){toast('Paste your API key first');return;}
+  localStorage.setItem('wt_steam_key',k);
+  document.getElementById('cs2-key-inp').value='';
+  updateKeyStatus();
+  toast('Key saved!');
+}
+
+function updateKeyStatus(){
+  const k=localStorage.getItem('wt_steam_key')||'';
+  const el=document.getElementById('cs2-key-status');
+  if(k){el.textContent='✓ Key saved ('+k.length+' chars)';el.style.color='var(--acc)';}
+  else{el.textContent='No key saved';el.style.color='var(--tx3)';}
+  // Restore saved steam URL
+  const savedUrl=localStorage.getItem('wt_steam_url')||'';
+  if(savedUrl)document.getElementById('steam-url').value=savedUrl;
+}
+
+function parseSteamId(inp){
+  inp=inp.trim();
+  // Full numeric ID URL
+  let m=inp.match(/\/profiles\/(\d{17})/);if(m)return m[1];
+  // Vanity URL — return the vanity name, we'll pass as steam_id (steamwebapi resolves it)
+  m=inp.match(/\/id\/([^\/\?#]+)/);if(m)return m[1];
+  // Raw 17-digit number
+  if(/^\d{17}$/.test(inp))return inp;
+  // Assume it's a vanity name
+  return inp;
+}
+
+async function loadInventory(){
+  const apiKey=localStorage.getItem('wt_steam_key');
+  if(!apiKey){toast('Save your steamwebapi.com key first');return;}
+  const urlInp=document.getElementById('steam-url').value.trim();
+  if(!urlInp){toast('Enter your Steam profile URL');return;}
+  const steamId=parseSteamId(urlInp);
+  localStorage.setItem('wt_steam_url',urlInp);
+
+  document.getElementById('cs2-load').style.display='block';
+  document.getElementById('cs2-con').style.display='none';
+  document.getElementById('cs2-empty').style.display='none';
+
+  try{
+    const url=`/.netlify/functions/steam?steam_id=${encodeURIComponent(steamId)}&key=${encodeURIComponent(apiKey)}`;
+    const r=await fetch(url);
+    const data=await r.json();
+
+    if(data.error||data.message){
+      throw new Error(data.error||data.message||'API error');
+    }
+
+    // Backend now returns [{name, wear, price}] with CSFloat lowest listed prices
+    const items=Array.isArray(data)?data:Object.values(data);
+    if(!items.length)throw new Error('No items found — make sure inventory is Public');
+
+    const skins=items.map(item=>({
+      id:item.name,
+      name:item.name||'',
+      wear:item.wear||'',
+      price:Number(item.price)||0
+    })).filter(s=>s.name);
+
+    S.skins=skins.slice(0,200);
+    sv();
+    document.getElementById('cs2-load').style.display='none';
+    rcs2();rdash();
+    if(!skins.length)toast('No weapon skins found in inventory');
+    else toast(`Loaded ${skins.length} skins!`);
+  }catch(e){
+    document.getElementById('cs2-load').style.display='none';
+    document.getElementById('cs2-empty').style.display='block';
+    document.getElementById('cs2-empty-msg').textContent='Error: '+e.message;
+    toast('Error: '+e.message);
+  }
+}
+
+function rcs2(){
+  if(!S.skins)S.skins=[];
+  updateKeyStatus();
+  const has=S.skins.length>0;
+  document.getElementById('cs2-con').style.display=has?'block':'none';
+  document.getElementById('cs2-empty').style.display=has?'none':'block';
+  const tot=S.skins.reduce((s,sk)=>s+(Number(sk.price)||0),0);
+  document.getElementById('cs-cnt').textContent=S.skins.length;
+  document.getElementById('cs-tot').textContent=fmt(tot);
+  // Sort by value descending
+  const sorted=[...S.skins].sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+  document.getElementById('cs-list').innerHTML=sorted.map(sk=>`
+    <li class="ai">
+      <div style="min-width:0;flex:1;">
+        <div class="an" style="font-size:13px;">${sk.name.replace(' ('+sk.wear+')','')}</div>
+        <div style="margin-top:3px;"><span class="wb ${WT_CL[sk.wear]||''}">${WT_SH[sk.wear]||sk.wear}</span></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:14px;font-weight:700;color:var(--acc);">${sk.price?fmt(sk.price):'—'}</div>
+      </div>
+    </li>`).join('');
+}
+
+// ── BUDGET ────────────────────────────────────────────────
+const BI={salary:'💼',housing:'🏠',food:'🍔',transport:'🚗',utilities:'💡',subscriptions:'📱',entertainment:'🎮',health:'❤️',savings:'💰',other:'📦'};
+function saveBudget(){
+  const te=document.querySelector('#btype-chips .chip.on');const type=te?te.dataset.v:'expense';
+  const desc=document.getElementById('b-d').value.trim();const amt=parseFloat(document.getElementById('b-a').value)||0;
+  if(!desc){toast('Enter a description');return;}if(!amt){toast('Enter an amount');return;}
+  const month=new Date().toISOString().slice(0,7);
+  S.budget.push({id:Date.now(),type,desc,category:document.getElementById('b-c').value,amount:amt,month});
+  sv();closeM('m-budget');document.getElementById('b-d').value='';document.getElementById('b-a').value='';
+  rbudget();rdash();toast('Added!');
+}
+function delBudget(id){S.budget=S.budget.filter(b=>b.id!==id);sv();rbudget();rdash();}
+function rbudget(){
+  const now=new Date();
+  document.getElementById('b-month').textContent=now.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const mo=now.toISOString().slice(0,7);const items=S.budget.filter(b=>b.month===mo);
+  const inc=items.filter(b=>b.type==='income').reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const exp=items.filter(b=>b.type==='expense').reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const sav=inc-exp;const rate=inc>0?Math.max(0,Math.min(100,Math.round((sav/inc)*100))):0;
+  document.getElementById('b-inc').textContent=fmt(inc);document.getElementById('b-exp').textContent=fmt(exp);
+  document.getElementById('b-sav').textContent=fmt(sav);document.getElementById('b-prog').style.width=rate+'%';
+  document.getElementById('b-rate').textContent=rate+'% savings rate';
+  const card=document.getElementById('b-cats');
+  if(!items.length){card.innerHTML='<div style="text-align:center;color:var(--tx2);font-size:13px;padding:12px 0;">No items yet</div>';return;}
+  const g={};items.forEach(b=>{if(!g[b.category])g[b.category]=[];g[b.category].push(b);});
+  let h='';
+  for(const[cat,gi]of Object.entries(g)){
+    h+=`<div style="margin-bottom:10px;"><div style="font-size:13px;font-weight:600;margin-bottom:5px;">${BI[cat]||'📦'} ${cat.charAt(0).toUpperCase()+cat.slice(1)}</div>`;
+    gi.forEach(item=>{h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bdr);"><div><span style="background:${item.type==='income'?'var(--acc-l)':'var(--red-l)'};color:${item.type==='income'?'var(--acc)':'var(--red)'};padding:2px 8px;border-radius:50px;font-size:10px;font-weight:600;margin-right:5px;">${item.type}</span><span style="font-size:13px;">${item.desc}</span></div><div style="display:flex;align-items:center;gap:9px;"><span style="font-size:13px;font-weight:700;">${fmt(item.amount)}</span><button onclick="delBudget(${item.id})" style="background:none;border:none;color:var(--tx3);cursor:pointer;font-size:12px;">✕</button></div></div>`;});
+    h+='</div>';
+  }
+  card.innerHTML=h;
+}
+
+// ── INIT ──────────────────────────────────────────────────
+(function(){
+  rdash();
+  updateKeyStatus();
+  if(S.skins&&S.skins.length)rcs2();
+})();
+</script>
+</body>
+</html>
